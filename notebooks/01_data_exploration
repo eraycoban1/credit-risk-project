@@ -1,0 +1,116 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+pd.set_option("display.max_columns", None)
+
+# ----------------------------
+# 1) veri yükleme
+# ----------------------------
+file_path = "C:/Users/coban/Desktop/credit-risk-project/data/german.data"
+
+df = pd.read_csv(file_path, sep=" ", header=None)
+
+# ----------------------------
+# 2) kolon isimleri
+# ----------------------------
+df.columns = [
+    "CheckingAccountStatus",
+    "Duration",
+    "CreditHistory",
+    "Purpose",
+    "CreditAmount",
+    "SavingsAccount",
+    "EmploymentDuration",
+    "InstallmentRate",
+    "PersonalStatusSex",
+    "OtherDebtors",
+    "ResidenceDuration",
+    "Property",
+    "Age",
+    "OtherInstallmentPlans",
+    "Housing",
+    "ExistingCredits",
+    "Job",
+    "NumberOfPeople",
+    "Telephone",
+    "ForeignWorker",
+    "Target"
+]
+
+# ----------------------------
+# 3) target dönüşümü
+# ----------------------------
+df["Target"] = df["Target"].map({1: 0, 2: 1})
+# 0 = good
+# 1 = bad
+
+# ----------------------------
+# 4) genel bilgi
+# ----------------------------
+print("Shape:", df.shape)
+
+print("\nColumns:")
+print(df.columns.tolist())
+
+print("\nInfo:")
+df.info()
+
+# ----------------------------
+# 5) target dağılımı
+# ----------------------------
+print("\nTarget Distribution:")
+print(df["Target"].value_counts())
+
+# grafik oluştur
+plt.figure(figsize=(6, 4))
+sns.countplot(x=df["Target"])
+plt.title("Target Distribution (0=Good, 1=Bad)")
+plt.xlabel("Target")
+plt.ylabel("Count")
+plt.tight_layout()
+
+# grafiği dosyaya kaydet
+plt.savefig("C:/Users/coban/Desktop/credit-risk-project/target_distribution.png")
+plt.close()
+
+print("\nTarget distribution chart saved as: target_distribution.png")
+
+# ----------------------------
+# 6) kategorik / sayısal ayrım
+# ----------------------------
+categorical_cols = df.select_dtypes(include=["object"]).columns.tolist()
+numerical_cols = df.select_dtypes(include=["int64", "float64"]).columns.tolist()
+
+print("\nCategorical Columns:")
+print(categorical_cols)
+
+print("\nNumerical Columns:")
+print(numerical_cols)
+
+# ----------------------------
+# 7) unique değer sayıları
+# ----------------------------
+print("\nUnique Value Counts:")
+for col in df.columns:
+    print(f"{col}: {df[col].nunique()}")
+
+# ----------------------------
+# 8) eksik veri kontrolü
+# ----------------------------
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+# ----------------------------
+# 9) kategorik kolonlardan örnek değerler
+# ----------------------------
+print("\nSample Categorical Values:")
+for col in categorical_cols:
+    print(f"{col}: {df[col].unique()[:5]}")
+
+# ----------------------------
+# 10) ilk 5 satır
+# ----------------------------
+print("\nFirst 5 Rows:")
+print(df.head())

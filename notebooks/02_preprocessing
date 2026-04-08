@@ -1,0 +1,110 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+
+pd.set_option("display.max_columns", None)
+
+# ----------------------------
+# 1) veri yükleme
+# ----------------------------
+file_path = "C:/Users/coban/Desktop/credit-risk-project/data/german.data"
+
+df = pd.read_csv(file_path, sep=" ", header=None)
+
+# ----------------------------
+# 2) kolon isimleri
+# ----------------------------
+df.columns = [
+    "CheckingAccountStatus",
+    "Duration",
+    "CreditHistory",
+    "Purpose",
+    "CreditAmount",
+    "SavingsAccount",
+    "EmploymentDuration",
+    "InstallmentRate",
+    "PersonalStatusSex",
+    "OtherDebtors",
+    "ResidenceDuration",
+    "Property",
+    "Age",
+    "OtherInstallmentPlans",
+    "Housing",
+    "ExistingCredits",
+    "Job",
+    "NumberOfPeople",
+    "Telephone",
+    "ForeignWorker",
+    "Target"
+]
+
+# ----------------------------
+# 3) target dönüşümü
+# ----------------------------
+df["Target"] = df["Target"].map({1: 0, 2: 1})
+# 0 = good, 1 = bad
+
+# ----------------------------
+# 4) X ve y ayrımı
+# ----------------------------
+X = df.drop(columns=["Target"])
+y = df["Target"]
+
+print("X shape:", X.shape)
+print("y shape:", y.shape)
+
+print("\nX first 5 rows:")
+print(X.head())
+
+print("\ny first 5 rows:")
+print(y.head())
+
+# ----------------------------
+# 5) kategorik ve sayısal kolonlar
+# ----------------------------
+categorical_cols = X.select_dtypes(include=["object", "string"]).columns.tolist()
+numerical_cols = X.select_dtypes(include=["int64", "float64"]).columns.tolist()
+
+print("\nCategorical Columns:")
+print(categorical_cols)
+
+print("\nNumerical Columns:")
+print(numerical_cols)
+
+# ----------------------------
+# 6) one-hot encoding
+# ----------------------------
+X_encoded = pd.get_dummies(X, columns=categorical_cols, drop_first=True)
+
+print("\nEncoded X shape:", X_encoded.shape)
+
+print("\nEncoded X first 5 rows:")
+print(X_encoded.head())
+
+# ----------------------------
+# 7) train-test split
+# ----------------------------
+X_train, X_test, y_train, y_test = train_test_split(
+    X_encoded,
+    y,
+    test_size=0.2,
+    random_state=42,
+    stratify=y
+)
+
+print("\nTrain/Test Shapes:")
+print("X_train:", X_train.shape)
+print("X_test :", X_test.shape)
+print("y_train:", y_train.shape)
+print("y_test :", y_test.shape)
+
+# ----------------------------
+# 8) target oran kontrolü
+# ----------------------------
+print("\nTarget distribution in full data:")
+print(y.value_counts(normalize=True))
+
+print("\nTarget distribution in train data:")
+print(y_train.value_counts(normalize=True))
+
+print("\nTarget distribution in test data:")
+print(y_test.value_counts(normalize=True))
